@@ -1,0 +1,572 @@
+-- LocalScript: UI studio (Emoji Side Bar 💾 ⚡ 🌀 👁️ + Blue Accents + EN Default + 1-9 Features)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 5)
+if not playerGui then return end
+
+local oldGui = playerGui:FindFirstChild("UIStudioEmojiGui")
+if oldGui then oldGui:Destroy() end
+
+-- ==========================================
+-- 1. ระบบภาษา (เริ่ม EN ก่อน)
+-- ==========================================
+local currentLang = "EN"
+local langOrder = {"EN", "TH", "JA", "KO", "ZH", "ES", "FR", "DE"}
+
+local Lang = {
+	EN = {
+		brand = "UI studio",
+		top1 = "Overview", top2 = "Movement", top3 = "Players", top4 = "Visuals",
+		m1 = "All", m2 = "Move", m3 = "Target", m4 = "ESP",
+		f1 = "1. Speed Boost", f2 = "2. High Jump", f3 = "3. Infinite Jump",
+		f4 = "4. Free Fly + Lift", f5 = "5. White Map ESP", f7 = "7. Follow Friend",
+		f8 = "8. Aim Assist", f9 = "9. Name + Distance",
+		noTarget = "Target: None", targetFmt = "Target: %s", warpAction = "6. Warp",
+		upBtn = "UP ▲", downBtn = "DN ▼",
+	},
+	TH = {
+		brand = "UI studio",
+		top1 = "ภาพรวม", top2 = "การเคลื่อนที่", top3 = "ผู้เล่น", top4 = "การมองเห็น",
+		m1 = "ทั้งหมด", m2 = "เคลื่อนที่", m3 = "เป้าหมาย", m4 = "มองเห็น",
+		f1 = "1. วิ่งเร็ว", f2 = "2. กระโดดสูง", f3 = "3. กระโดดไม่จำกัด",
+		f4 = "4. บินอิสระ + ดึงดิน", f5 = "5. มองเห็นทุกคนสีขาว", f7 = "7. วาปตามเพื่อน",
+		f8 = "8. ช่วยเล็ง", f9 = "9. ชื่อและระยะทาง",
+		noTarget = "เป้าหมาย: ยังไม่เลือก", targetFmt = "เป้าหมาย: %s", warpAction = "6. วาปไปหา",
+		upBtn = "ขึ้น ▲", downBtn = "ลง ▼",
+	},
+	JA = {
+		brand = "UI studio", top1 = "概要", top2 = "移動", top3 = "プレイヤー", top4 = "表示",
+		m1 = "すべて", m2 = "移動", m3 = "対象", m4 = "透視",
+		f1 = "1. 速度アップ", f2 = "2. ハイジャンプ", f3 = "3. 無限ジャンプ",
+		f4 = "4. 自由飛行", f5 = "5. 全員を白表示", f7 = "7. フレンド追尾",
+		f8 = "8. エイム補助", f9 = "9. 名前と距離",
+		noTarget = "対象: なし", targetFmt = "対象: %s", warpAction = "6. ワープ",
+		upBtn = "上 ▲", downBtn = "下 ▼",
+	},
+	KO = {
+		brand = "UI studio", top1 = "개요", top2 = "이동", top3 = "플레이어", top4 = "시각",
+		m1 = "전체", m2 = "이동", m3 = "대상", m4 = "ESP",
+		f1 = "1. 빠른 달리기", f2 = "2. 높은 점프", f3 = "3. 무한 점프",
+		f4 = "4. 자유 비행", f5 = "5. 전체 흰색 표시", f7 = "7. 친구 따라가기",
+		f8 = "8. 조준 보조", f9 = "9. 이름 및 거리",
+		noTarget = "대상: 없음", targetFmt = "대상: %s", warpAction = "6. 워프",
+		upBtn = "위 ▲", downBtn = "아래 ▼",
+	},
+	ZH = {
+		brand = "UI studio", top1 = "概览", top2 = "移动", top3 = "玩家", top4 = "视觉",
+		m1 = "全部", m2 = "移动", m3 = "目标", m4 = "透视",
+		f1 = "1. 疾跑加速", f2 = "2. 超级跳跃", f3 = "3. 无限跳跃",
+		f4 = "4. 自由飞行", f5 = "5. 全图白色显示", f7 = "7. 跟随好友",
+		f8 = "8. 辅助瞄准", f9 = "9. 名称与距离",
+		noTarget = "目标: 未选择", targetFmt = "目标: %s", warpAction = "6. 传送",
+		upBtn = "上 ▲", downBtn = "下 ▼",
+	},
+	ES = {
+		brand = "UI studio", top1 = "Resumen", top2 = "Movimiento", top3 = "Jugadores", top4 = "Visual",
+		m1 = "Todo", m2 = "Mover", m3 = "Objetivo", m4 = "ESP",
+		f1 = "1. Velocidad", f2 = "2. Salto alto", f3 = "3. Salto infinito",
+		f4 = "4. Vuelo libre", f5 = "5. Todos en blanco", f7 = "7. Seguir amigo",
+		f8 = "8. Asistencia", f9 = "9. Nombre y dist.",
+		noTarget = "Objetivo: Ninguno", targetFmt = "Objetivo: %s", warpAction = "6. Ir",
+		upBtn = "SUBIR ▲", downBtn = "BAJAR ▼",
+	},
+	FR = {
+		brand = "UI studio", top1 = "Aperçu", top2 = "Mouvement", top3 = "Joueurs", top4 = "Visuel",
+		m1 = "Tout", m2 = "Bouger", m3 = "Cible", m4 = "ESP",
+		f1 = "1. Vitesse", f2 = "2. Super saut", f3 = "3. Saut infini",
+		f4 = "4. Vol libre", f5 = "5. Tous en blanc", f7 = "7. Suivre ami",
+		f8 = "8. Aide visée", f9 = "9. Nom et dist.",
+		noTarget = "Cible : Aucune", targetFmt = "Cible : %s", warpAction = "6. Aller",
+		upBtn = "HAUT ▲", downBtn = "BAS ▼",
+	},
+	DE = {
+		brand = "UI studio", top1 = "Übersicht", top2 = "Bewegung", top3 = "Spieler", top4 = "Ansicht",
+		m1 = "Alle", m2 = "Bewegen", m3 = "Ziel", m4 = "ESP",
+		f1 = "1. Tempo", f2 = "2. Hoher Sprung", f3 = "3. Unendlich",
+		f4 = "4. Freier Flug", f5 = "5. Alle weiß", f7 = "7. Freund folgen",
+		f8 = "8. Zielhilfe", f9 = "9. Name & Dist.",
+		noTarget = "Ziel: Keines", targetFmt = "Ziel: %s", warpAction = "6. Warp",
+		upBtn = "HOCH ▲", downBtn = "RUNTER ▼",
+	}
+}
+
+-- ==========================================
+-- 2. โทนสี Glassmorphism + สีฟ้า
+-- ==========================================
+local SoftTheme = {
+	Shell = Color3.fromRGB(26, 28, 34),
+	Card = Color3.fromRGB(42, 45, 54),
+	SubCard = Color3.fromRGB(34, 37, 45),
+	GlassEdge = Color3.fromRGB(255, 255, 255),
+	Accent = Color3.fromRGB(96, 165, 250),
+	BlueSoft = Color3.fromRGB(30, 58, 110),
+	OffPill = Color3.fromRGB(70, 74, 86),
+	TextMain = Color3.fromRGB(246, 248, 252),
+	TextSub = Color3.fromRGB(168, 174, 188),
+	FontBold = Enum.Font.GothamBold,
+	FontMed = Enum.Font.GothamMedium,
+}
+
+local function round(obj, r)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, r)
+	c.Parent = obj
+	return c
+end
+
+local function softStroke(obj, thick, trans, col)
+	local s = Instance.new("UIStroke")
+	s.Color = col or SoftTheme.GlassEdge
+	s.Thickness = thick or 1.1
+	s.Transparency = trans or 0.85
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = obj
+	return s
+end
+
+local function softGrad(obj, c1, c2, rot)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(c1, c2)
+	g.Rotation = rot or 30
+	g.Parent = obj
+	return g
+end
+
+local function makeDraggable(handle, target)
+	local dragging, dragInput, dragStart, startPos = false
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = target.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
+			end)
+		end
+	end)
+	handle.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
+-- ==========================================
+-- 3. สถานะฟังก์ชัน 1-9
+-- ==========================================
+local State = {
+	f1Speed = false, speedVal = 36,
+	f2Jump = false, jumpVal = 85,
+	f3InfJump = false,
+	f4FlyLift = false, flySpeed = 68, verticalPulse = 0,
+	f5WhiteEsp = false,
+	f6Target = nil,
+	f7Follow = false,
+	f8AimAssist = false, aimRadius = 115,
+	f9NameDist = false,
+}
+
+local function getChar()
+	local c = player.Character
+	if not c then return nil, nil, nil end
+	return c, c:FindFirstChildOfClass("Humanoid"), c:FindFirstChild("HumanoidRootPart")
+end
+
+local function applyMoveStats()
+	local _, hum = getChar()
+	if not hum then return end
+	hum.WalkSpeed = State.f1Speed and State.speedVal or 16
+	hum.UseJumpPower = true
+	hum.JumpPower = State.f2Jump and State.jumpVal or 50
+end
+
+UserInputService.JumpRequest:Connect(function()
+	if State.f4FlyLift then
+		State.verticalPulse = 1
+		task.delay(0.25, function()
+			if State.verticalPulse == 1 then State.verticalPulse = 0 end
+		end)
+	end
+	if State.f3InfJump then
+		local _, hum = getChar()
+		if hum and hum.Health > 0 then
+			hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+local flyAtt, flyLV, flyAO
+local liftedParts = {}
+local flyPadFrame, flyUpBtn, flyDownBtn
+
+local function clearFly()
+	if flyLV then flyLV:Destroy(); flyLV = nil end
+	if flyAO then flyAO:Destroy(); flyAO = nil end
+	if flyAtt then flyAtt:Destroy(); flyAtt = nil end
+end
+
+local function liftNearbyGround(rootPos)
+	local count = 0
+	for _, obj in ipairs(workspace:GetDescendants()) do
+		if obj:IsA("BasePart") and not obj.Anchored and not (player.Character and obj:IsDescendantOf(player.Character)) then
+			if (obj.Position - rootPos).Magnitude <= 32 and count < 18 then
+				count += 1
+				if not liftedParts[obj] then liftedParts[obj] = obj.CFrame end
+				obj.CFrame = CFrame.new(obj.Position.X, rootPos.Y + 14 + (count % 4) * 2.5, obj.Position.Z)
+			end
+		end
+	end
+end
+
+local function restoreLiftedGround()
+	for part, origCf in pairs(liftedParts) do
+		if part and part.Parent then part.CFrame = origCf end
+	end
+	liftedParts = {}
+end
+
+local function setFlyLift(on)
+	State.f4FlyLift = on
+	if not on then State.f7Follow = false; State.verticalPulse = 0 end
+	if flyPadFrame then flyPadFrame.Visible = on end
+
+	local char, hum, root = getChar()
+	clearFly()
+	if not hum or not root then return end
+
+	if on then
+		hum:ChangeState(Enum.HumanoidStateType.Physics)
+		hum.PlatformStand = true
+		flyAtt = Instance.new("Attachment")
+		flyAtt.Parent = root
+
+		flyLV = Instance.new("LinearVelocity")
+		flyLV.Attachment0 = flyAtt
+		flyLV.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+		flyLV.RelativeTo = Enum.ActuatorRelativeTo.World
+		flyLV.MaxForce = 1e7
+		flyLV.VectorVelocity = Vector3.zero
+		flyLV.Parent = root
+
+		flyAO = Instance.new("AlignOrientation")
+		flyAO.Attachment0 = flyAtt
+		flyAO.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		flyAO.RigidityEnabled = true
+		flyAO.CFrame = (workspace.CurrentCamera).CFrame
+		flyAO.Parent = root
+
+		liftNearbyGround(root.Position)
+	else
+		hum.PlatformStand = false
+		hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+		restoreLiftedGround()
+		if char then
+			for _, p in ipairs(char:GetDescendants()) do
+				if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then p.CanCollide = true end
+			end
+		end
+	end
+end
+
+-- ==========================================
+-- 4. สร้าง GUI ทันที
+-- ==========================================
+local gui = Instance.new("ScreenGui")
+gui.Name = "UIStudioEmojiGui"
+gui.Enabled = true
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+local whiteEspFolder = Instance.new("Folder")
+whiteEspFolder.Name = "WhiteEspFolder"
+whiteEspFolder.Parent = gui
+
+local function refreshWhiteMapEsp()
+	whiteEspFolder:ClearAllChildren()
+	if not State.f5WhiteEsp then return end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and plr.Character then
+			local hl = Instance.new("Highlight")
+			hl.Adornee = plr.Character
+			hl.FillColor = Color3.fromRGB(255, 255, 255)
+			hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+			hl.FillTransparency = 0.2
+			hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			hl.Parent = whiteEspFolder
+		end
+	end
+end
+
+local tagEspFolder = Instance.new("Folder")
+tagEspFolder.Name = "TagEspFolder"
+tagEspFolder.Parent = gui
+
+local function clearNameDistEsp()
+	tagEspFolder:ClearAllChildren()
+end
+
+local aimRing = Instance.new("Frame")
+aimRing.AnchorPoint = Vector2.new(0.5, 0.5)
+aimRing.Position = UDim2.new(0.5, 0, 0.5, 0)
+aimRing.Size = UDim2.new(0, State.aimRadius * 2, 0, State.aimRadius * 2)
+aimRing.BackgroundTransparency = 1
+aimRing.Visible = false
+aimRing.Parent = gui
+round(aimRing, 999)
+softStroke(aimRing, 1.5, 0.35, SoftTheme.Accent)
+
+-- ปุ่มเปิด-ปิด โลโก้สีฟ้าด้านซ้าย
+local sideToggleBtn = Instance.new("TextButton")
+sideToggleBtn.Name = "BlueToggleBtn"
+sideToggleBtn.Size = UDim2.new(0, 54, 0, 54)
+sideToggleBtn.Position = UDim2.new(0, 14, 0.5, -27)
+sideToggleBtn.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+sideToggleBtn.BackgroundTransparency = 0.12
+sideToggleBtn.Text = ""
+sideToggleBtn.AutoButtonColor = false
+sideToggleBtn.Parent = gui
+round(sideToggleBtn, 16)
+softStroke(sideToggleBtn, 1.4, 0.72, SoftTheme.Accent)
+makeDraggable(sideToggleBtn, sideToggleBtn)
+
+local rbxOuter = Instance.new("Frame")
+rbxOuter.AnchorPoint = Vector2.new(0.5, 0.5)
+rbxOuter.Position = UDim2.new(0.5, 0, 0.5, 0)
+rbxOuter.Size = UDim2.new(0, 26, 0, 26)
+rbxOuter.Rotation = 16
+rbxOuter.BackgroundColor3 = SoftTheme.Accent
+rbxOuter.BorderSizePixel = 0
+rbxOuter.Active = false
+rbxOuter.Parent = sideToggleBtn
+round(rbxOuter, 4)
+softGrad(rbxOuter, Color3.fromRGB(147, 197, 253), Color3.fromRGB(37, 99, 235), 45)
+
+local rbxInner = Instance.new("Frame")
+rbxInner.AnchorPoint = Vector2.new(0.5, 0.5)
+rbxInner.Position = UDim2.new(0.5, 0, 0.5, 0)
+rbxInner.Size = UDim2.new(0, 8, 0, 8)
+rbxInner.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+rbxInner.BorderSizePixel = 0
+rbxInner.Active = false
+rbxInner.Parent = rbxOuter
+round(rbxInner, 2)
+
+flyPadFrame = Instance.new("Frame")
+flyPadFrame.Size = UDim2.new(0, 62, 0, 92)
+flyPadFrame.Position = UDim2.new(1, -76, 0.5, -46)
+flyPadFrame.BackgroundColor3 = SoftTheme.Shell
+flyPadFrame.BackgroundTransparency = 0.25
+flyPadFrame.Visible = false
+flyPadFrame.Parent = gui
+round(flyPadFrame, 16)
+softStroke(flyPadFrame, 1.2, 0.78, SoftTheme.Accent)
+
+flyUpBtn = Instance.new("TextButton")
+flyUpBtn.Size = UDim2.new(1, -10, 0, 36)
+flyUpBtn.Position = UDim2.new(0, 5, 0, 6)
+flyUpBtn.BackgroundColor3 = SoftTheme.Accent
+flyUpBtn.Font = SoftTheme.FontBold
+flyUpBtn.TextSize = 11
+flyUpBtn.TextColor3 = SoftTheme.TextMain
+flyUpBtn.Parent = flyPadFrame
+round(flyUpBtn, 10)
+
+flyDownBtn = Instance.new("TextButton")
+flyDownBtn.Size = UDim2.new(1, -10, 0, 36)
+flyDownBtn.Position = UDim2.new(0, 5, 0, 48)
+flyDownBtn.BackgroundColor3 = SoftTheme.Card
+flyDownBtn.Font = SoftTheme.FontBold
+flyDownBtn.TextSize = 11
+flyDownBtn.TextColor3 = SoftTheme.TextMain
+flyDownBtn.Parent = flyPadFrame
+round(flyDownBtn, 10)
+
+flyUpBtn.MouseButton1Down:Connect(function() State.verticalPulse = 1 end)
+flyUpBtn.MouseButton1Up:Connect(function() if State.verticalPulse == 1 then State.verticalPulse = 0 end end)
+flyUpBtn.MouseLeave:Connect(function() if State.verticalPulse == 1 then State.verticalPulse = 0 end end)
+flyDownBtn.MouseButton1Down:Connect(function() State.verticalPulse = -1 end)
+flyDownBtn.MouseButton1Up:Connect(function() if State.verticalPulse == -1 then State.verticalPulse = 0 end end)
+flyDownBtn.MouseLeave:Connect(function() if State.verticalPulse == -1 then State.verticalPulse = 0 end end)
+
+-- หน้าต่างหลัก "UI studio"
+local shell = Instance.new("Frame")
+shell.Name = "UIStudioMainShell"
+shell.AnchorPoint = Vector2.new(0.5, 0.5)
+shell.Position = UDim2.new(0.5, 0, 0.5, 0)
+shell.Size = UDim2.new(0.84, 0, 0.8, 0)
+shell.BackgroundColor3 = SoftTheme.Shell
+shell.BackgroundTransparency = 0.24
+shell.Visible = true
+shell.ClipsDescendants = true
+shell.Parent = gui
+round(shell, 28)
+local shellBorder = softStroke(shell, 1.4, 0.8)
+softGrad(shell, Color3.fromRGB(58, 62, 74), Color3.fromRGB(26, 28, 34), 35)
+
+local shellLimit = Instance.new("UISizeConstraint")
+shellLimit.MinSize = Vector2.new(340, 240)
+shellLimit.MaxSize = Vector2.new(980, 580)
+shellLimit.Parent = shell
+
+local shellScale = Instance.new("UIScale")
+shellScale.Scale = 1
+shellScale.Parent = shell
+
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, -24, 0, 40)
+topBar.Position = UDim2.new(0, 12, 0, 10)
+topBar.BackgroundTransparency = 1
+topBar.Parent = shell
+makeDraggable(topBar, shell)
+
+local brandLbl = Instance.new("TextLabel")
+brandLbl.Size = UDim2.new(0, 106, 1, 0)
+brandLbl.Position = UDim2.new(0, 4, 0, 0)
+brandLbl.BackgroundTransparency = 1
+brandLbl.TextXAlignment = Enum.TextXAlignment.Left
+brandLbl.Font = SoftTheme.FontBold
+brandLbl.TextSize = 14
+brandLbl.TextColor3 = SoftTheme.TextMain
+brandLbl.Text = "UI studio"
+brandLbl.Parent = topBar
+
+local tabTrack = Instance.new("Frame")
+tabTrack.Size = UDim2.new(0, 308, 0, 30)
+tabTrack.Position = UDim2.new(0, 114, 0.5, -15)
+tabTrack.BackgroundColor3 = SoftTheme.SubCard
+tabTrack.BackgroundTransparency = 0.35
+tabTrack.Parent = topBar
+round(tabTrack, 15)
+softStroke(tabTrack, 1, 0.88)
+
+local tabIndicator = Instance.new("Frame")
+tabIndicator.Size = UDim2.new(0, 73, 0, 24)
+tabIndicator.Position = UDim2.new(0, 3, 0.5, -12)
+tabIndicator.BackgroundColor3 = SoftTheme.Accent
+tabIndicator.BackgroundTransparency = 0.14
+tabIndicator.Parent = tabTrack
+round(tabIndicator, 12)
+
+local topTabBtns = {}
+local topKeys = {"top1", "top2", "top3", "top4"}
+for i, k in ipairs(topKeys) do
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(0, 73, 0, 24)
+	b.Position = UDim2.new(0, 3 + ((i - 1) * 75.5), 0.5, -12)
+	b.BackgroundTransparency = 1
+	b.Font = (i == 1) and SoftTheme.FontBold or SoftTheme.FontMed
+	b.TextSize = 10
+	b.TextColor3 = (i == 1) and SoftTheme.TextMain or SoftTheme.TextSub
+	b.TextTruncate = Enum.TextTruncate.AtEnd
+	b:SetAttribute("K", k)
+	b.Parent = tabTrack
+	table.insert(topTabBtns, b)
+end
+
+local langBtn = Instance.new("TextButton")
+langBtn.Size = UDim2.new(0, 56, 0, 28)
+langBtn.Position = UDim2.new(1, -90, 0.5, -14)
+langBtn.BackgroundColor3 = SoftTheme.Card
+langBtn.BackgroundTransparency = 0.28
+langBtn.Font = SoftTheme.FontBold
+langBtn.TextSize = 11
+langBtn.TextColor3 = SoftTheme.TextMain
+langBtn.Text = "EN"
+langBtn.Parent = topBar
+round(langBtn, 12)
+softStroke(langBtn, 1, 0.82)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 28, 0, 28)
+closeBtn.Position = UDim2.new(1, -28, 0.5, -14)
+closeBtn.BackgroundColor3 = SoftTheme.Card
+closeBtn.BackgroundTransparency = 0.28
+closeBtn.Font = SoftTheme.FontBold
+closeBtn.Text = "×"
+closeBtn.TextSize = 15
+closeBtn.TextColor3 = SoftTheme.TextMain
+closeBtn.Parent = topBar
+round(closeBtn, 12)
+softStroke(closeBtn, 1, 0.82)
+
+-- แถบเลือกระบบด้านซ้าย ใช้อิโมจิ 💾 ⚡ 🌀 👁️ และแต่งโทนสีฟ้าให้ 3 อันหลังเข้ากับธีมสีฟ้า
+local sideBar = Instance.new("Frame")
+sideBar.Size = UDim2.new(0, 54, 1, -64)
+sideBar.Position = UDim2.new(0, 12, 0, 54)
+sideBar.BackgroundColor3 = SoftTheme.SubCard
+sideBar.BackgroundTransparency = 0.28
+sideBar.ClipsDescendants = true
+sideBar.ZIndex = 5
+sideBar.Parent = shell
+round(sideBar, 22)
+softStroke(sideBar, 1.2, 0.82, SoftTheme.Accent)
+softGrad(sideBar, Color3.fromRGB(68, 72, 84), Color3.fromRGB(32, 34, 40), 60)
+
+local expandBtn = Instance.new("TextButton")
+expandBtn.Size = UDim2.new(0, 32, 0, 32)
+expandBtn.Position = UDim2.new(0, 11, 0, 10)
+expandBtn.BackgroundColor3 = SoftTheme.Accent
+expandBtn.BackgroundTransparency = 0.16
+expandBtn.Font = SoftTheme.FontBold
+expandBtn.Text = "›"
+expandBtn.TextSize = 16
+expandBtn.TextColor3 = SoftTheme.TextMain
+expandBtn.Parent = sideBar
+round(expandBtn, 12)
+
+local sideScroll = Instance.new("ScrollingFrame")
+sideScroll.Size = UDim2.new(1, -10, 1, -52)
+sideScroll.Position = UDim2.new(0, 5, 0, 48)
+sideScroll.BackgroundTransparency = 1
+sideScroll.ScrollBarThickness = 2
+sideScroll.CanvasSize = UDim2.new(0, 0, 0, 210)
+sideScroll.Parent = sideBar
+
+local sideList = Instance.new("UIListLayout")
+sideList.Padding = UDim.new(0, 6)
+sideList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+sideList.Parent = sideScroll
+
+local sideConfigs = {
+	{ic = "💾", k = "m1", filterIdx = 1, blueTint = false},
+	{ic = "⚡", k = "m2", filterIdx = 2, blueTint = true},
+	{ic = "🌀", k = "m3", filterIdx = 3, blueTint = true},
+	{ic = "👁️", k = "m4", filterIdx = 4, blueTint = true},
+}
+
+local sideItemRefs = {}
+local activeFilter = 1
+
+local function refreshSideActive()
+	for _, ref in ipairs(sideItemRefs) do
+		local act = (ref.filterIdx == activeFilter)
+		TweenService:Create(ref.btn, TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			BackgroundColor3 = act and SoftTheme.Accent or (ref.blueTint and SoftTheme.BlueSoft or SoftTheme.Card),
+			BackgroundTransparency = act and 0.16 or (ref.blueTint and 0.35 or 0.45)
+		}):Play()
+		ref.badge.BackgroundTransparency = ref.blueTint and 0.35 or 1
+		ref.lbl.TextColor3 = act and SoftTheme.TextMain or SoftTheme.TextSub
+	end
+end
+
+for i, cfg in ipairs(sideConfigs) do
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, -6, 0, 34)
+	row.BackgroundColor3 = (i == 1) and SoftTheme.Accent or (cfg.blueTint and SoftTheme.BlueSoft or SoftTheme.Card)
+	row.BackgroundTransparency = (i == 1) and 0.16 or (cfg.blueTint and 0.35 or 0.45)
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.Parent = sideScroll
+	round(row, 12)
